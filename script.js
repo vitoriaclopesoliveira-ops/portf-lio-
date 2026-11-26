@@ -85,7 +85,7 @@ const render = {
       <h2>Habilidades técnicas</h2><p class="sub">Filtre por categoria</p>
       <div class="filtros"></div>
       <div class="card" id="skills"></div>
-      <p class="nota">* Os níveis são uma autoavaliação aproximada e podem ser editados no arquivo app.py.</p>
+      <p class="nota">* Níveis de autoavaliação aproximados.</p>
     </section>`);
     const filtros = s.querySelector(".filtros");
     const caixa = s.querySelector("#skills");
@@ -176,11 +176,13 @@ temaBtn.addEventListener("click", () => {
 });
 
 /* carrega os dados vindos do Python */
-fetch("/api/dados")
-  .then(r => r.json())
+// Tenta o servidor Python; se não existir (hospedagem estática), usa o data.json
+fetch("api/dados")
+  .then(r => { if (!r.ok) throw new Error(); return r.json(); })
+  .catch(() => fetch("data.json").then(r => { if (!r.ok) throw new Error(); return r.json(); }))
   .then(d => { dados = d; ir(0); })
   .catch(() => {
-    palco.innerHTML = `<div class="card"><h2>Servidor Python não encontrado</h2>
-      <p class="texto-grande">Abra um terminal na pasta do projeto, execute <b>python app.py</b> e acesse
-      <b>http://localhost:8000</b> no Chrome.</p></div>`;
+    palco.innerHTML = `<div class="card"><h2>Não foi possível carregar os dados</h2>
+      <p class="texto-grande">Não foi possível carregar os dados. Verifique se o arquivo <b>data.json</b> está na mesma pasta
+      do index.html (ou execute <b>python app.py</b> e acesse <b>http://localhost:8000</b>).</p></div>`;
   });
